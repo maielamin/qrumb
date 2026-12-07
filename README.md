@@ -1,4 +1,6 @@
-# PromptQR
+# Qrumb
+
+Take a bite, get an answer.
 
 A QR code that hands a prompt to the AI assistant you choose.
 
@@ -94,6 +96,8 @@ emoji and non-Latin text scan correctly. The PNG has the 4-module quiet zone the
 
 ## Remix spec
 
+Qrumb was first called PromptQR, and the spec below keeps that working name.
+
 Hand this to an AI coding assistant to rebuild, customise or expand the project, or use it as the brief for
 others to remix:
 
@@ -121,7 +125,7 @@ especially on hardware stickers and business cards.
 
 - Short and functional: `askqr.ai`, `askqr.io`, `scanai.link`, `scan2ai.com`, `qr2ai.com`, `tapai.link`,
   `ctx.ai`, `handoff.ai`
-- Brandable: `promptqr.com`, `promptqr.io`, `linkprompt.ai`, `airoute.me`, `pickai.io`
+- Brandable (written for the old working name PromptQR; check a Qrumb domain before you buy): `promptqr.com`, `promptqr.io`, `linkprompt.ai`, `airoute.me`, `pickai.io`
   (the original list also had `openprompt.qr`, but `.qr` is not a real top-level domain)
 - Free and instant: deploy `index.html` to Cloudflare Pages (`yourname.pages.dev`) or Vercel
   (`yourname.vercel.app`). HTTPS is automatic.
