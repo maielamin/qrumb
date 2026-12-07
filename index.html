@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0e1116">
+<title>PromptQR</title>
+<!-- QR library: qrcode-generator 2.0.4 by Kazuhiko Arase (MIT), pinned with a subresource integrity hash. -->
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js"
+        integrity="sha384-e9EFD6BGC90bkW9aDV5xbbBfzwN7G8YImHao2lfLVKV/hPB0E0go+H3I64h7oHtA"
+        crossorigin="anonymous"></script>
+<style>
+:root{
+  --bg:#0e1116;--card:#171b22;--field:#10141a;--line:#262c36;
+  --ink:#eef1f5;--mute:#98a2b3;--accent:#7cc4ff;--accent-press:#5aaeee;
+  --good:#5fd08a;--warn:#f2b35e;--bad:#ff8a80;
+  --hover:rgba(255,255,255,.06);--press:rgba(255,255,255,.12);
+  --t1:150ms;--t2:240ms;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);min-height:100vh;
+  font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;padding:max(16px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom));
+  animation:fade var(--t2) ease-out}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+main{width:100%;max-width:480px;margin:0 auto}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 16px}
+.brand{font-weight:650;font-size:15px;color:var(--mute);letter-spacing:.1px}
+h1{font-size:24px;line-height:1.2;margin:0 0 6px;font-weight:700}
+h2{font-size:16px;margin:0 0 8px;font-weight:650}
+p{margin:0 0 12px}
+.mute{color:var(--mute);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
+.prompt{background:var(--field);border:1px solid var(--line);border-radius:12px;padding:12px 14px;white-space:pre-wrap;word-break:break-word;max-height:220px;overflow:auto;font-size:14.5px;line-height:1.5}
+label{display:block;font-size:14px;color:var(--mute);margin:12px 0 6px}
+input,textarea,select{width:100%;background:var(--field);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:11px 12px;font:inherit;font-size:16px;transition:border-color var(--t1)}
+textarea{min-height:140px;resize:vertical}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+button{font:inherit;color:var(--ink);cursor:pointer;border:1px solid var(--line);background:transparent;border-radius:12px;padding:11px 14px;min-height:44px;transition:background var(--t1),border-color var(--t1),transform var(--t1)}
+button:hover{background:var(--hover)}
+button:active{background:var(--press);transform:scale(.98)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.primary{background:var(--accent);color:#06121c;border-color:transparent;font-weight:650}
+button.primary:hover{background:#97d0ff}
+button.primary:active{background:var(--accent-press)}
+button.link{border:0;padding:8px 4px;min-height:36px;color:var(--accent);background:transparent}
+button.link:hover{background:var(--hover)}
+.models{display:grid;gap:10px;margin-top:6px}
+.model{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;width:100%;padding:12px 14px}
+.model b{font-weight:650}
+.model span{font-size:13px;color:var(--mute)}
+.model .last{color:var(--accent)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.row>button{flex:1 1 140px}
+.status{min-height:22px;font-size:14px;margin:10px 0 0}
+.status.good{color:var(--good)}.status.warn{color:var(--warn)}.status.bad{color:var(--bad)}
+.qr{display:flex;justify-content:center;margin:14px 0}
+.qr canvas{width:100%;max-width:300px;height:auto;image-rendering:pixelated;background:#fff;border-radius:8px}
+.url{font-size:13px;word-break:break-all;color:var(--mute);margin:0}
+.tip{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;border:1px solid var(--mute);color:var(--mute);font-size:11px;font-weight:700;vertical-align:1px;margin-left:6px;cursor:help;position:relative}
+.tip:hover::after,.tip:focus::after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);width:220px;background:#000;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-weight:400;font-size:12.5px;line-height:1.4;z-index:5}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <div class="bar">
+    <span class="brand">PromptQR</span>
+    <button class="link" id="toggle" type="button"></button>
+  </div>
+
+  <!-- Selector: opened by a scan -->
+  <section id="selector" hidden>
+    <h1 id="sTitle"></h1>
+    <p class="mute" id="sSub">Read the prompt, then pick the assistant you use. The prompt is copied to your clipboard first.</p>
+    <div class="card">
+      <h2>Prompt</h2>
+      <div class="prompt" id="sPrompt" tabindex="0"></div>
+      <div class="row"><button type="button" id="copyBtn">Copy prompt</button></div>
+      <p class="status" id="sStatus" role="status" aria-live="polite"></p>
+    </div>
+    <div class="card">
+      <h2>Open in an assistant<span class="tip" tabindex="0" data-tip="Only open prompts from people you trust. Some assistants send the message as soon as the page opens.">i</span></h2>
+      <div class="models" id="models"></div>
+    </div>
+  </section>
+
+  <!-- Home: no prompt in the link -->
+  <section id="home" hidden>
+    <h1>A QR code that hands a prompt to any assistant</h1>
+    <p class="mute">Scan a code, read the prompt, pick ChatGPT, Claude, Grok, DeepSeek, Gemini or Perplexity. Nothing is stored or sent anywhere by this page.</p>
+    <div class="card">
+      <h2>Start from a preset</h2>
+      <div class="models" id="presetList"></div>
+    </div>
+    <button class="primary" type="button" id="homeCreate" style="width:100%">Create a QR link</button>
+  </section>
+
+  <!-- Generator -->
+  <section id="creator" hidden>
+    <h1>Create a QR link</h1>
+    <p class="mute">Write a prompt. You get a link, a QR code and a PNG to print. Everything happens in this browser.</p>
+    <div class="card">
+      <label for="preset">Start from a preset (optional)</label>
+      <select id="preset"></select>
+      <label for="cTitle">Title</label>
+      <input id="cTitle" maxlength="80" placeholder="Set up my device" autocomplete="off">
+      <label for="cPrompt">Prompt</label>
+      <textarea id="cPrompt" placeholder="What should the assistant do when someone scans this?"></textarea>
+      <p class="status" id="cStatus" role="status" aria-live="polite"></p>
+    </div>
+    <div class="card" id="out" hidden>
+      <h2>Your QR code</h2>
+      <div class="qr"><canvas id="qrCanvas" width="10" height="10" aria-label="QR code for the link below" role="img"></canvas></div>
+      <p class="url" id="cUrl"></p>
+      <div class="row">
+        <button type="button" id="copyLink">Copy link</button>
+        <button type="button" id="openLink">Test the link</button>
+        <button type="button" class="primary" id="dlPng">Download PNG</button>
+      </div>
+      <p class="status" id="oStatus" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+</main>
+
+<script>
+"use strict";
+(function () {
+  // ---- Assistants -----------------------------------------------------------
+  // Prefill schemes were checked on 7 Dec 2026. None of these is a documented
+  // provider API except Claude Desktop's claude:// link, so re-test now and then.
+  // See README.md, "Assistants and what they support".
+  var MAX_PREFILL = 1800; // encoded characters; longer prompts fall back to copy and paste
+  var MODELS = [
+    { id: "chatgpt", name: "ChatGPT", prefill: function (q) { return "https://chatgpt.com/?q=" + q; }, plain: "https://chatgpt.com/",
+      note: "Fills the message box. Signed out, it may send at once." },
+    { id: "claude", name: "Claude", prefill: function (q) { return "https://claude.ai/new?q=" + q; }, plain: "https://claude.ai/new",
+      note: "Fills the message box. You press send." },
+    { id: "grok", name: "Grok", prefill: function (q) { return "https://grok.com/?q=" + q; }, plain: "https://grok.com/",
+      note: "Sends at once." },
+    { id: "deepseek", name: "DeepSeek", prefill: null, plain: "https://chat.deepseek.com/",
+      note: "No prefill. Copied for you: paste it in." },
+    { id: "gemini", name: "Gemini", prefill: null, plain: "https://gemini.google.com/app",
+      note: "No prefill. Copied for you: paste it in." },
+    { id: "perplexity", name: "Perplexity", prefill: function (q) { return "https://www.perplexity.ai/search?q=" + q; }, plain: "https://www.perplexity.ai/",
+      note: "Runs the prompt at once." }
+  ];
+
+  // ---- Presets (?id=) -------------------------------------------------------
+  var PRESETS = {
+    hardware: {
+      label: "Hardware setup",
+      t: "Set up my device",
+      p: "I have just unboxed a small hardware device and I am a beginner. Help me set it up one step at a time.\n\n" +
+         "1. Ask me the exact name and model on the label, and what computer or phone I have.\n" +
+         "2. Give me one step at a time. After each step, wait for me to say it is done or tell you what I see.\n" +
+         "3. If a step involves flashing firmware, installing a driver or a cable, say what could go wrong and how I will know it worked.\n" +
+         "4. Never ask me to paste passwords, keys or tokens into this chat. Tell me which file or setting to type them into myself.\n" +
+         "5. Keep every message short, in plain words, with no jargon."
+    },
+    business: {
+      label: "Business overview",
+      t: "Explain this business",
+      p: "Act as a clear, honest business explainer. I will tell you about a business. Ask me up to five short questions about what it sells, who buys it, how it makes money, who it competes with and what it needs next.\n\n" +
+         "Then write a one-page overview with these headings: What it does, Who it is for, How it makes money, Competition, Risks, What to do next. Use plain words. Mark anything you are guessing as a guess."
+    },
+    brand: {
+      label: "Personal brand bio",
+      t: "Write my bio",
+      p: "Help me write a personal brand bio that sounds like me, not like an advert.\n\n" +
+         "Ask me five questions, one at a time: what I do, who I help, one thing I am proud of, how my friends describe me, and where I want to be in a year. Then write three versions: one line, one short paragraph and a longer about-me page. Keep it warm, specific and free of buzzwords. Ask which one I like and tighten it."
+    }
+  };
+
+  // ---- Helpers --------------------------------------------------------------
+  var $ = function (id) { return document.getElementById(id); };
+  var params = new URLSearchParams(location.search);
+  var MAX_PROMPT = 6000;
+
+  function say(el, text, kind) { el.textContent = text; el.className = "status" + (kind ? " " + kind : ""); }
+
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return legacyCopy(text); });
+    }
+    return Promise.resolve(legacyCopy(text));
+  }
+  function legacyCopy(text) {
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
+      var ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
+  }
+
+  function currentContent() {
+    var id = params.get("id");
+    var preset = id && Object.prototype.hasOwnProperty.call(PRESETS, id) ? PRESETS[id] : null;
+    var t = params.get("t"), p = params.get("p");
+    if (p) return { title: (t || "A prompt for you").slice(0, 120), prompt: p.slice(0, MAX_PROMPT), source: "link" };
+    if (preset) return { title: t || preset.t, prompt: preset.p, source: "preset" };
+    return null;
+  }
+
+  // ---- Views ----------------------------------------------------------------
+  var views = { selector: $("selector"), home: $("home"), creator: $("creator") };
+  function show(name) {
+    Object.keys(views).forEach(function (k) { views[k].hidden = k !== name; });
+    $("toggle").textContent = name === "creator" ? "Back" : "Create a QR link";
+    $("toggle").dataset.view = name;
+  }
+  function route() {
+    params = new URLSearchParams(location.search);
+    if (params.get("create") === "1") { show("creator"); initCreator(); return; }
+    var c = currentContent();
+    if (c) { show("selector"); initSelector(c); return; }
+    show("home"); initHome();
+  }
+  function go(search) {
+    history.pushState(null, "", location.pathname + search);
+    route();
+  }
+  $("toggle").addEventListener("click", function () {
+    if ($("toggle").dataset.view === "creator") go(currentContent() ? location.search.replace(/[?&]create=1/, "") : ""); else go("?create=1");
+  });
+  window.addEventListener("popstate", route);
+
+  // ---- Selector -------------------------------------------------------------
+  function initSelector(c) {
+    $("sTitle").textContent = c.title;
+    $("sPrompt").textContent = c.prompt;
+    say($("sStatus"), "", "");
+    var last = null; try { last = localStorage.getItem("promptqr-last"); } catch (e) {}
+    var box = $("models"); box.textContent = "";
+    MODELS.forEach(function (m) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "model";
+      var n = document.createElement("b"); n.textContent = m.name;
+      var s = document.createElement("span"); s.textContent = m.note;
+      b.append(n, s);
+      if (last === m.id) { var l = document.createElement("span"); l.className = "last"; l.textContent = "Last used"; b.append(l); }
+      b.addEventListener("click", function () { openModel(m, c.prompt); });
+      box.append(b);
+    });
+    $("copyBtn").onclick = function () {
+      copyText(c.prompt).then(function (ok) { say($("sStatus"), ok ? "Copied" : "Could not copy. Select the text above and copy it by hand.", ok ? "good" : "bad"); });
+    };
+  }
+
+  function openModel(m, prompt) {
+    try { localStorage.setItem("promptqr-last", m.id); } catch (e) {}
+    var q = encodeURIComponent(prompt);
+    var canPrefill = !!m.prefill && q.length <= MAX_PREFILL;
+    var url = canPrefill ? m.prefill(q) : m.plain;
+    var copied = copyText(prompt);
+    var wait = new Promise(function (r) { setTimeout(function () { r(null); }, 450); });
+    Promise.race([copied, wait]).then(function (ok) {
+      var msg = canPrefill ? "Copied. Opening " + m.name + "." :
+        (m.prefill ? "Prompt is long, so it is copied only. Paste it into " + m.name + "." : "Copied. Paste it into " + m.name + ".");
+      say($("sStatus"), ok === false ? "Could not copy. Copy the prompt above by hand." : msg, ok === false ? "warn" : "good");
+      setTimeout(function () { window.location.assign(url); }, 250);
+    });
+  }
+
+  // ---- Home -----------------------------------------------------------------
+  function initHome() {
+    var box = $("presetList"); box.textContent = "";
+    Object.keys(PRESETS).forEach(function (id) {
+      var b = document.createElement("button"); b.type = "button"; b.className = "model";
+      var n = document.createElement("b"); n.textContent = PRESETS[id].label;
+      var s = document.createElement("span"); s.textContent = PRESETS[id].t;
+      b.append(n, s);
+      b.addEventListener("click", function () { go("?id=" + id); });
+      box.append(b);
+    });
+    $("homeCreate").onclick = function () { go("?create=1"); };
+  }
+
+  // ---- Generator ------------------------------------------------------------
+  var creatorReady = false, lastUrl = "", lastCanvasReady = false;
+  function baseUrl() { return location.origin === "null" ? location.href.split("?")[0] : location.origin + location.pathname; }
+
+  function initCreator() {
+    if (creatorReady) { update(); return; }
+    creatorReady = true;
+    var sel = $("preset");
+    var none = document.createElement("option"); none.value = ""; none.textContent = "None"; sel.append(none);
+    Object.keys(PRESETS).forEach(function (id) {
+      var o = document.createElement("option"); o.value = id; o.textContent = PRESETS[id].label; sel.append(o);
+    });
+    sel.addEventListener("change", function () {
+      var p = PRESETS[sel.value]; if (!p) return;
+      $("cTitle").value = p.t; $("cPrompt").value = p.p; update();
+    });
+    $("cTitle").addEventListener("input", update);
+    $("cPrompt").addEventListener("input", update);
+    $("copyLink").addEventListener("click", function () {
+      copyText(lastUrl).then(function (ok) { say($("oStatus"), ok ? "Link copied" : "Could not copy", ok ? "good" : "bad"); });
+    });
+    $("openLink").addEventListener("click", function () { window.open(lastUrl, "_blank", "noopener"); });
+    $("dlPng").addEventListener("click", downloadPng);
+    // A link like ?create=1&t=...&p=... opens the generator already filled in.
+    if (params.get("p")) { $("cTitle").value = (params.get("t") || "").slice(0, 80); $("cPrompt").value = params.get("p").slice(0, MAX_PROMPT); }
+    update();
+  }
+
+  var qrObj = null;
+  function buildQr(text) {
+    if (typeof qrcode !== "function") return { error: "The QR library did not load. Check your connection and reload." };
+    qrcode.stringToBytes = qrcode.stringToBytesFuncs["UTF-8"];
+    var levels = ["M", "L"];
+    for (var i = 0; i < levels.length; i++) {
+      try { var q = qrcode(0, levels[i]); q.addData(text, "Byte"); q.make(); return { q: q, level: levels[i] }; } catch (e) { /* too long at this level */ }
+    }
+    return { error: "Too long for a QR code. Shorten the prompt, or use a preset id link." };
+  }
+
+  function drawQr(q, canvas, scale) {
+    var n = q.getModuleCount(), quiet = 4, size = (n + quiet * 2) * scale;
+    canvas.width = size; canvas.height = size;
+    var ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, size, size);
+    ctx.fillStyle = "#000";
+    for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (q.isDark(r, c)) ctx.fillRect((c + quiet) * scale, (r + quiet) * scale, scale, scale);
+  }
+
+  function update() {
+    var title = $("cTitle").value.trim(), prompt = $("cPrompt").value.trim();
+    var out = $("out");
+    lastCanvasReady = false;
+    if (!prompt) { out.hidden = true; say($("cStatus"), "", ""); return; }
+    var qs = new URLSearchParams();
+    if (title) qs.set("t", title);
+    qs.set("p", prompt);
+    lastUrl = baseUrl() + "?" + qs.toString().replace(/\+/g, "%20");
+    var res = buildQr(lastUrl);
+    if (res.error) { out.hidden = true; say($("cStatus"), res.error, "bad"); return; }
+    qrObj = res.q;
+    drawQr(qrObj, $("qrCanvas"), 8);
+    lastCanvasReady = true;
+    out.hidden = false;
+    $("cUrl").textContent = lastUrl;
+    var len = lastUrl.length, note;
+    if (len > 900) note = ["Dense code (" + len + " characters). Print it large, or shorten the prompt.", "warn"];
+    else if (len > 500) note = ["Medium density (" + len + " characters). Fine on a sticker over 3 cm wide.", "warn"];
+    else note = ["Compact (" + len + " characters).", "good"];
+    if (location.protocol === "file:") note = ["This page is opened from a file. Host it first, or the link will not open on a phone.", "warn"];
+    say($("cStatus"), note[0], note[1]);
+    say($("oStatus"), "", "");
+  }
+
+  function downloadPng() {
+    if (!lastCanvasReady) return;
+    var c = document.createElement("canvas");
+    drawQr(qrObj, c, 12);
+    c.toBlob(function (blob) {
+      if (!blob) { say($("oStatus"), "Could not make the PNG", "bad"); return; }
+      var a = document.createElement("a");
+      var name = ($("cTitle").value.trim() || "promptqr").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "promptqr";
+      a.href = URL.createObjectURL(blob); a.download = name + "-qr.png";
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+      say($("oStatus"), "Downloaded", "good");
+    }, "image/png");
+  }
+
+  route();
+})();
+</script>
+</body>
+</html>
