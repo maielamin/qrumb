@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0e1116">
-<title>PromptQR</title>
+<title>Qrumb: take a bite, get an answer</title>
 <!-- QR library: qrcode-generator 2.0.4 by Kazuhiko Arase (MIT), pinned with a subresource integrity hash. -->
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js"
         integrity="sha384-e9EFD6BGC90bkW9aDV5xbbBfzwN7G8YImHao2lfLVKV/hPB0E0go+H3I64h7oHtA"
@@ -68,7 +68,7 @@ button.link:hover{background:var(--hover)}
 <body>
 <main>
   <div class="bar">
-    <span class="brand">PromptQR</span>
+    <span class="brand">Qrumb</span>
     <button class="link" id="toggle" type="button"></button>
   </div>
 
@@ -236,7 +236,7 @@ button.link:hover{background:var(--hover)}
     $("sTitle").textContent = c.title;
     $("sPrompt").textContent = c.prompt;
     say($("sStatus"), "", "");
-    var last = null; try { last = localStorage.getItem("promptqr-last"); } catch (e) {}
+    var last = null; try { last = localStorage.getItem("qrumb-last"); } catch (e) {}
     var box = $("models"); box.textContent = "";
     MODELS.forEach(function (m) {
       var b = document.createElement("button");
@@ -254,7 +254,7 @@ button.link:hover{background:var(--hover)}
   }
 
   function openModel(m, prompt) {
-    try { localStorage.setItem("promptqr-last", m.id); } catch (e) {}
+    try { localStorage.setItem("qrumb-last", m.id); } catch (e) {}
     var q = encodeURIComponent(prompt);
     var canPrefill = !!m.prefill && q.length <= MAX_PREFILL;
     var url = canPrefill ? m.prefill(q) : m.plain;
@@ -362,7 +362,7 @@ button.link:hover{background:var(--hover)}
     c.toBlob(function (blob) {
       if (!blob) { say($("oStatus"), "Could not make the PNG", "bad"); return; }
       var a = document.createElement("a");
-      var name = ($("cTitle").value.trim() || "promptqr").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "promptqr";
+      var name = ($("cTitle").value.trim() || "qrumb").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "qrumb";
       a.href = URL.createObjectURL(blob); a.download = name + "-qr.png";
       document.body.appendChild(a); a.click(); document.body.removeChild(a);
       setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
