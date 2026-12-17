@@ -47,6 +47,8 @@ It is a single static file, so any static host works. Pick one.
 All three give you HTTPS, which the clipboard needs on phones. A page opened straight from a file will not
 copy reliably and a link to it will not open on someone else's phone.
 
+Before you print any codes, turn on your page at `maielamin.github.io/qrumb`, since that address is inside every code.
+
 Make QR codes only after you know the final address, because the address is inside the code. A short
 domain makes a smaller, easier-to-scan code. See [Domain ideas](#domain-ideas).
 
