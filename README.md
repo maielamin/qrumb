@@ -143,4 +143,4 @@ Availability and prices change. Check a registrar before you print anything.
 
 ## Licence
 
-No licence chosen yet. Add one before the repository is shared publicly. (The QR library it loads is MIT.)
+MIT. See [LICENSE](LICENSE). (The QR library it loads is also MIT.)
